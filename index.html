@@ -698,6 +698,16 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+        // Firebase Project Config (umm-mohammad-store)
+        const firebaseConfig = {
+            apiKey: "AIzaSyC4KAGYACN-bYkXxDwHVaqHZp1A9-2-BgU",
+            authDomain: "umm-mohammad-store.firebaseapp.com",
+            projectId: "umm-mohammad-store",
+            storageBucket: "umm-mohammad-store.firebasestorage.app",
+            messagingSenderId: "246580398940",
+            appId: "1:246580398940:web:ba74a1ed862cd663f64f99"
+        };
+
         const CATEGORIES = ['الكل', 'أثواب مطرزة', 'فساتين سهرة', 'خطوبة', 'حناء', 'زفاف'];
         const STORAGE_KEY_DRESSES = 'umm_mohammad_shalabi_dresses_v1';
         const STORAGE_KEY_SETTINGS = 'umm_mohammad_shalabi_settings_v1';
@@ -911,7 +921,7 @@
             try {
                 const rawConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
                     ? JSON.parse(__firebase_config)
-                    : null;
+                    : firebaseConfig;
 
                 if (rawConfig && rawConfig.apiKey) {
                     const app = initializeApp(rawConfig);
