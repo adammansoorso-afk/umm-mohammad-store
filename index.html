@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مطرزات ام محمد شلبي - لتأجير الفساتين والأثواب المطرزة</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --primary: #5c1926;
+      --primary-dark: #42101a;
+      --gold: #b0861c;
+      --text: #24191b;
+      --muted: #6b5b5e;
+      --border: #e6ddd2;
+      --whatsapp: #16803c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      cursor: pointer;
+      user-select: none;
+    }
+    .brand h1 { font-size: 1.25rem; color: var(--primary); }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+    nav { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 0.95rem; }
+    nav a { text-decoration: none; color: var(--text); font-weight: 600; }
+    nav a:hover { color: var(--primary); }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-wa { background: var(--whatsapp); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: #b91c1c; color: #fff; }
+
+    .hero {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 52px 20px;
+      text-align: center;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.14);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+    .hero h2 { font-size: 2rem; margin-bottom: 12px; }
+    .hero p { max-width: 680px; margin: 0 auto 24px; color: #f5ecee; }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 36px 20px; }
+    .section-title { font-size: 1.45rem; color: var(--primary); margin-bottom: 16px; }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      align-items: center;
+    }
+    .filters select, .filters input, input, textarea, select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card img {
+      width: 100%;
+      height: 290px;
+      object-fit: cover;
+      background: #efe7dc;
+    }
+    .card-body { padding: 14px; }
+    .card-cat { font-size: 0.8rem; color: var(--gold); font-weight: 700; }
+    .card-title { font-size: 1.08rem; margin: 4px 0; color: var(--text); }
+    .card-price { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 8px 0; }
+    .card-sizes { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+
+    .info-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 28px;
+    }
+    .info-box ul { padding-right: 20px; margin-top: 8px; }
+    .info-box li { margin-bottom: 6px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      max-width: 460px;
+      width: 100%;
+      padding: 22px;
+      border: 1px solid var(--border);
+    }
+    .modal h3 { margin-bottom: 12px; color: var(--primary); }
+    .field { margin-bottom: 12px; display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.88rem; font-weight: 700; }
+
+    #admin-panel {
+      display: none;
+      background: #fff;
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 22px;
+      margin-top: 32px;
+    }
+    #admin-panel.open { display: block; }
+    .admin-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 10px;
+      background: var(--bg);
+    }
+    .status-bar { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+    footer {
+      text-align: center;
+      padding: 24px 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand" id="store-brand" title="مطرزات ام محمد شلبي">
+      <h1>مطرزات ام محمد شلبي</h1>
+      <p>جنين - شارع ابو بكر - عمارة التاج مول - الطابق الثاني</p>
+    </div>
+    <nav>
+      <a href="#catalog">معرض الفساتين</a>
+      <a href="#terms">شروط الإيجار</a>
+      <a href="#contact">معلومات التواصل</a>
+      <a class="btn btn-wa" href="https://wa.me/970568960006" target="_blank" rel="noopener">واتساب: 0568960006</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="badge">جنين - شارع ابو بكر - عمارة التاج مول - الطابق الثاني</div>
+    <h2>فخامة الأثواب المطرزة وفساتين المناسبات</h2>
+    <p>تشكيلة مختارة من الأثواب المطرزة وفساتين السهرة والخطوبة والحناء والزفاف للإيجار، مع متابعة مباشرة عبر واتساب.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#catalog">تصفح المعرض</a>
+      <a class="btn btn-wa" href="https://wa.me/970568960006" target="_blank" rel="noopener">تواصل عبر واتساب</a>
+    </div>
+  </section>
+
+  <main class="container">
+    <section id="catalog">
+      <h2 class="section-title">معرض الفساتين والأثواب</h2>
+      <div class="status-bar" id="cloud-status">جاري تحميل التشكيلة من قاعدة البيانات...</div>
+      <div class="filters">
+        <select id="filter-category">
+          <option value="all">جميع التصنيفات</option>
+          <option value="أثواب مطرزة">أثواب مطرزة</option>
+          <option value="فساتين سهرة">فساتين سهرة</option>
+          <option value="فساتين خطوبة">فساتين خطوبة</option>
+          <option value="فساتين حناء">فساتين حناء</option>
+          <option value="فساتين زفاف">فساتين زفاف</option>
+        </select>
+        <select id="filter-size">
+          <option value="all">جميع المقاسات</option>
+          <option value="S">S</option>
+          <option value="M">M</option>
+          <option value="L">L</option>
+          <option value="XL">XL</option>
+          <option value="XXL">XXL</option>
+          <option value="مقاس حر">مقاس حر</option>
+        </select>
+        <input type="search" id="filter-search" placeholder="ابحث باسم الفستان أو الثوب..." />
+      </div>
+      <div class="grid" id="dresses-grid"></div>
+    </section>
+
+    <section id="terms" class="info-box">
+      <h2 class="section-title">شروط الإيجار</h2>
+      <ul>
+        <li>يُثبّت الحجز بتأكيد الموعد وتاريخ المناسبة مسبقاً عبر واتساب أو في المحل.</li>
+        <li>يرجى المحافظة على التطريز والأقمشة والالتزام بموعد التسليم المتفق عليه.</li>
+        <li>أي تعديل أو استفسار حول المقاسات أو التوافر يتم بالتنسيق المباشر مع إدارة المتجر.</li>
+      </ul>
+    </section>
+
+    <section id="contact" class="info-box">
+      <h2 class="section-title">معلومات التواصل والموقع</h2>
+      <p><strong>المتجر:</strong> مطرزات ام محمد شلبي</p>
+      <p><strong>العنوان:</strong> جنين - شارع ابو بكر - عمارة التاج مول - الطابق الثاني</p>
+      <p><strong>رقم الواتساب:</strong> 0568960006</p>
+    </section>
+
+    <section id="admin-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 class="section-title" style="margin:0;">لوحة إدارة المتجر</h2>
+        <button class="btn btn-outline" id="close-admin-btn">إغلاق اللوحة</button>
+      </div>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">أي إضافة أو تعديل سعر أو إخفاء يُحفظ في قاعدة البيانات ويظهر للمستخدمين.</p>
+
+      <form id="add-dress-form">
+        <div class="field">
+          <label for="dress-name">اسم الفستان أو الثوب</label>
+          <input type="text" id="dress-name" required placeholder="مثال: ثوب مطرز أحمر" />
+        </div>
+        <div class="field">
+          <label for="dress-category">التصنيف</label>
+          <select id="dress-category">
+            <option value="أثواب مطرزة">أثواب مطرزة</option>
+            <option value="فساتين سهرة">فساتين سهرة</option>
+            <option value="فساتين خطوبة">فساتين خطوبة</option>
+            <option value="فساتين حناء">فساتين حناء</option>
+            <option value="فساتين زفاف">فساتين زفاف</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dress-price">سعر الإيجار (شيكل)</label>
+          <input type="number" id="dress-price" required min="1" placeholder="مثال: 250" />
+        </div>
+        <div class="field">
+          <label for="dress-sizes">المقاسات المتوفرة</label>
+          <input type="text" id="dress-sizes" required placeholder="مثال: S, M, L أو مقاس حر" />
+        </div>
+        <div class="field">
+          <label for="dress-image-file">رفع صورة من الجهاز (تُضغط تلقائياً)</label>
+          <input type="file" id="dress-image-file" accept="image/*" />
+        </div>
+        <div class="field">
+          <label for="dress-image-url">أو رابط صورة مباشر</label>
+          <input type="url" id="dress-image-url" placeholder="https://..." />
+        </div>
+        <button type="submit" class="btn btn-primary">إضافة الفستان إلى المعرض</button>
+      </form>
+
+      <div id="admin-dresses-list" style="margin-top:20px;"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal">
+      <h3>دخول لوحة الإدارة</h3>
+      <div class="field">
+        <label for="admin-pass-input">كلمة المرور</label>
+        <input type="password" id="admin-pass-input" placeholder="أدخل كلمة المرور" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-outline" id="cancel-auth-btn">إلغاء</button>
+        <button class="btn btn-primary" id="confirm-auth-btn">دخول</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="booking-modal">
+    <div class="modal">
+      <h3 id="booking-dress-title">طلب حجز</h3>
+      <form id="booking-form">
+        <div class="field">
+          <label for="customer-name">الاسم</label>
+          <input type="text" id="customer-name" required placeholder="اكتبي اسمك" />
+        </div>
+        <div class="field">
+          <label for="booking-size">المقاس المطلوب</label>
+          <input type="text" id="booking-size" required placeholder="مثال: M" />
+        </div>
+        <div class="field">
+          <label for="booking-date">تاريخ المناسبة</label>
+          <input type="date" id="booking-date" required />
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" id="close-booking-btn">إغلاق</button>
+          <button type="submit" class="btn btn-wa">إرسال الطلب عبر واتساب</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    مطرزات ام محمد شلبي - جنين - شارع ابو بكر - عمارة التاج مول - الطابق الثاني | العملة: شيكل
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC4KAGYACN-bYKxXoM0VaqHZp1A9-2-8gU",
+      authDomain: "umm-mohammad-store.firebaseapp.com",
+      projectId: "umm-mohammad-store",
+      storageBucket: "umm-mohammad-store.firebasestorage.app",
+      messagingSenderId: "246580398940",
+      appId: "1:246580398940:web:ba74aled862cd663f64f99"
+    };
+
+    const ADMIN_PASSWORD_HASH = "0598198301";
+    const WHATSAPP_NUMBER = "970568960006";
+
+    let db = null;
+    let isCloudReady = false;
+    let dresses = [];
+    let isAdminUnlocked = false;
+    let selectedDress = null;
+    let compressedImageBase64 = "";
+
+    const statusEl = document.getElementById("cloud-status");
+    const gridEl = document.getElementById("dresses-grid");
+    const adminListEl = document.getElementById("admin-dresses-list");
+    const adminPanelEl = document.getElementById("admin-panel");
+
+    function initCloud() {
+      const app = initializeApp(FIREBASE_CONFIG);
+      db = getFirestore(app);
+      isCloudReady = true;
+      statusEl.textContent = "متصل بقاعدة البيانات السحابية - التحديثات تظهر للمستخدمين مباشرة.";
+
+      const q = query(collection(db, "dresses"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        dresses = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderPublicGrid();
+        renderAdminList();
+      }, () => {
+        statusEl.textContent = "تعذر الاتصال بقاعدة البيانات؛ تحقق من قواعد Firestore.";
+      });
+    }
+
+    function renderPublicGrid() {
+      const cat = document.getElementById("filter-category").value;
+      const size = document.getElementById("filter-size").value;
+      const search = document.getElementById("filter-search").value.trim().toLowerCase();
+
+      const visible = dresses.filter((item) => {
+        if (item.hidden) return false;
+        if (cat !== "all" && item.category !== cat) return false;
+        if (size !== "all" && !(item.sizes || "").toLowerCase().includes(size.toLowerCase())) return false;
+        if (search && !(item.name || "").toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      if (visible.length === 0) {
+        gridEl.innerHTML = "<p>لا توجد فساتين أو أثواب معروضة حالياً في هذا القسم. يمكن التواصل معنا عبر واتساب للاستفسار.</p>";
+        return;
+      }
+
+      gridEl.innerHTML = visible.map((item) => `
+        <article class="card">
+          <div>
+            <img src="${item.image || ""}" alt="${escapeHtml(item.name || "")}" />
+            <div class="card-body">
+              <div class="card-cat">${escapeHtml(item.category || "")}</div>
+              <h3 class="card-title">${escapeHtml(item.name || "")}</h3>
+              <div class="card-price">${Number(item.price || 0)} شيكل</div>
+              <div class="card-sizes">المقاسات: ${escapeHtml(item.sizes || "")}</div>
+            </div>
+          </div>
+          <div style="padding: 0 14px 14px;">
+            <button class="btn btn-wa" style="width:100%;" data-book-id="${item.id}">طلب حجز عبر واتساب</button>
+          </div>
+        </article>
+      `).join("");
+
+      gridEl.querySelectorAll("[data-book-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = dresses.find((d) => d.id === btn.dataset.bookId);
+          if (item) openBookingModal(item);
+        });
+      });
+    }
+
+    function renderAdminList() {
+      if (!isAdminUnlocked) return;
+      if (dresses.length === 0) {
+        adminListEl.innerHTML = "<p>لا توجد قطع مضافة حتى الآن.</p>";
+        return;
+      }
+      adminListEl.innerHTML = dresses.map((item) => `
+        <div class="admin-row">
+          <div>
+            <strong>${escapeHtml(item.name)}</strong> (${escapeHtml(item.category)}) —
+            <span>${item.hidden ? "مخفي عن الزوار" : "ظاهر للزوار"}</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <input type="number" min="1" value="${Number(item.price || 0)}" id="price-${item.id}" style="width:95px;" />
+            <button class="btn btn-primary" data-save-price="${item.id}">حفظ السعر</button>
+            <button class="btn btn-outline" data-toggle-hide="${item.id}">${item.hidden ? "إظهار" : "إخفاء"}</button>
+            <button class="btn btn-danger" data-delete-id="${item.id}">حذف</button>
+          </div>
+        </div>
+      `).join("");
+
+      adminListEl.querySelectorAll("[data-save-price]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.savePrice;
+          const newPrice = Number(document.getElementById(`price-${id}`).value);
+          if (!newPrice || newPrice <= 0) return;
+          await updateDoc(doc(db, "dresses", id), { price: newPrice });
+        });
+      });
+
+      adminListEl.querySelectorAll("[data-toggle-hide]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.toggleHide;
+          const current = dresses.find((d) => d.id === id);
+          if (!current) return;
+          await updateDoc(doc(db, "dresses", id), { hidden: !current.hidden });
+        });
+      });
+
+      adminListEl.querySelectorAll("[data-delete-id]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.deleteId;
+          await deleteDoc(doc(db, "dresses", id));
+        });
+      });
+    }
+
+    document.getElementById("dress-image-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          compressedImageBase64 = canvas.toDataURL("image/jpeg", 0.72);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("add-dress-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isCloudReady) return;
+      const name = document.getElementById("dress-name").value.trim();
+      const category = document.getElementById("dress-category").value;
+      const price = Number(document.getElementById("dress-price").value);
+      const sizes = document.getElementById("dress-sizes").value.trim();
+      const urlVal = document.getElementById("dress-image-url").value.trim();
+      const image = compressedImageBase64 || urlVal;
+
+      if (!name || !price || !image) {
+        alert("يرجى تعبئة الاسم والسعر واختيار صورة أو رابط صورة.");
+        return;
+      }
+
+      await addDoc(collection(db, "dresses"), {
+        name,
+        category,
+        price,
+        sizes,
+        image,
+        hidden: false,
+        createdAt: Date.now()
+      });
+
+      e.target.reset();
+      compressedImageBase64 = "";
+    });
+
+    let clickCount = 0;
+    let clickTimer = null;
+    const authModal = document.getElementById("auth-modal");
+    const passInput = document.getElementById("admin-pass-input");
+
+    function triggerAdminAuth() {
+      if (isAdminUnlocked) {
+        adminPanelEl.classList.add("open");
+        renderAdminList();
+        return;
+      }
+      passInput.value = "";
+      authModal.classList.add("open");
+      passInput.focus();
+    }
+
+    document.getElementById("store-brand").addEventListener("click", () => {
+      clickCount += 1;
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => { clickCount = 0; }, 2500);
+      if (clickCount >= 5) {
+        clickCount = 0;
+        triggerAdminAuth();
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      if (window.location.hash === "#admin") triggerAdminAuth();
+    });
+    if (window.location.hash === "#admin") triggerAdminAuth();
+
+    document.getElementById("cancel-auth-btn").addEventListener("click", () => {
+      authModal.classList.remove("open");
+    });
+
+    document.getElementById("confirm-auth-btn").addEventListener("click", () => {
+      if (passInput.value === ADMIN_PASSWORD_HASH) {
+        isAdminUnlocked = true;
+        authModal.classList.remove("open");
+        adminPanelEl.classList.add("open");
+        renderAdminList();
+      } else {
+        alert("كلمة المرور غير صحيحة.");
+      }
+    });
+
+    document.getElementById("close-admin-btn").addEventListener("click", () => {
+      adminPanelEl.classList.remove("open");
+    });
+
+    const bookingModal = document.getElementById("booking-modal");
+    function openBookingModal(item) {
+      selectedDress = item;
+      document.getElementById("booking-dress-title").textContent = `حجز: ${item.name} (${item.price} شيكل)`;
+      document.getElementById("booking-size").value = item.sizes || "";
+      bookingModal.classList.add("open");
+    }
+
+    document.getElementById("close-booking-btn").addEventListener("click", () => {
+      bookingModal.classList.remove("open");
+    });
+
+    document.getElementById("booking-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!selectedDress) return;
+      const customer = document.getElementById("customer-name").value.trim();
+      const size = document.getElementById("booking-size").value.trim();
+      const date = document.getElementById("booking-date").value;
+      const msg = `مرحباً مطرزات ام محمد شلبي، أرغب بحجز: ${selectedDress.name} (السعر: ${selectedDress.price} شيكل)\nالاسم: ${customer}\nالمقاس: ${size}\nتاريخ المناسبة: ${date}`;
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank", "noopener");
+      bookingModal.classList.remove("open");
+    });
+
+    ["filter-category", "filter-size", "filter-search"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderPublicGrid);
+      document.getElementById(id).addEventListener("change", renderPublicGrid);
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    initCloud();
+  </script>
+</body>
+</html>
