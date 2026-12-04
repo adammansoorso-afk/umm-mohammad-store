@@ -532,6 +532,30 @@
                     </button>
                 </div>
 
+                <!-- WhatsApp Number Settings Box -->
+                <div class="bg-emerald-50/70 rounded-2xl p-4 sm:p-5 border border-emerald-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="font-extrabold text-burgundy-900 text-sm sm:text-base flex items-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i>
+                            <span>رقم التواصل عبر واتساب</span>
+                        </h4>
+                        <span class="text-xs font-bold text-emerald-800">
+                            الرقم الحالي: <span id="admin-current-whatsapp-badge" dir="ltr">0568960006</span>
+                        </span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="admin-whatsapp-input" dir="ltr"
+                               placeholder="مثال: 0568960006 أو 970568960006"
+                               class="flex-1 px-4 py-2.5 rounded-xl border border-emerald-300 bg-white text-sm font-bold text-burgundy-900 focus:outline-none focus:border-emerald-600" />
+                        <button type="button" onclick="saveWhatsAppSetting()"
+                                class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>حفظ رقم الواتساب</span>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Add / Edit Dress Form -->
                 <form onsubmit="saveDress(event)" class="bg-ivory-50/80 rounded-2xl p-5 border border-ivory-200 space-y-4">
                     <div class="flex items-center justify-between gap-2">
@@ -676,6 +700,7 @@
 
         const CATEGORIES = ['الكل', 'أثواب مطرزة', 'فساتين سهرة', 'خطوبة', 'حناء', 'زفاف'];
         const STORAGE_KEY_DRESSES = 'umm_mohammad_shalabi_dresses_v1';
+        const STORAGE_KEY_SETTINGS = 'umm_mohammad_shalabi_settings_v1';
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'umm-mohammad-shalabi-store';
 
         // Store Configuration
@@ -700,6 +725,31 @@
         let isAdminAuthenticated = false;
         let selectedBookingDress = null;
         let pendingDeleteId = null;
+
+        // ==================== WHATSAPP NUMBER NORMALIZATION ====================
+        function normalizeWhatsAppNumber(rawInput) {
+            const digitsOnly = String(rawInput || '').replace(/\D/g, '');
+            if (!digitsOnly) return '';
+            if (digitsOnly.startsWith('00')) {
+                return digitsOnly.slice(2);
+            }
+            // Local Palestinian mobile format (e.g. 0568960006 -> 970568960006)
+            if (/^05\d{8}$/.test(digitsOnly)) {
+                return `970${digitsOnly.slice(1)}`;
+            }
+            return digitsOnly;
+        }
+
+        function syncWhatsAppInputs() {
+            const waInput = document.getElementById('admin-whatsapp-input');
+            const badge = document.getElementById('admin-current-whatsapp-badge');
+            if (waInput) {
+                waInput.value = storeConfig.phoneDisplay || storeConfig.whatsapp;
+            }
+            if (badge) {
+                badge.textContent = storeConfig.phoneDisplay || storeConfig.whatsapp;
+            }
+        }
 
         // ==================== TOAST HELPER ====================
         window.showToast = function (message, type = 'success') {
@@ -766,9 +816,68 @@
             document.getElementById('empty-whatsapp-btn').href = waLink;
             document.getElementById('contact-whatsapp-btn').href = waLink;
             document.getElementById('floating-whatsapp-btn').href = waLink;
+
+            syncWhatsAppInputs();
         }
 
+        window.saveWhatsAppSetting = async function () {
+            const rawVal = (document.getElementById('admin-whatsapp-input').value || '').trim();
+            const normalized = normalizeWhatsAppNumber(rawVal);
+
+            if (!normalized || normalized.length < 8) {
+                showToast('يرجى إدخال رقم واتساب صحيح', 'error');
+                return;
+            }
+
+            storeConfig.whatsapp = normalized;
+            storeConfig.phoneDisplay = rawVal.replace(/\s+/g, '');
+
+            saveSettingsToLocalFallback();
+            applyStaticStoreInfo();
+
+            if (useCloud && db && currentUser) {
+                try {
+                    const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'store');
+                    await setDoc(settingsDocRef, {
+                        whatsapp: storeConfig.whatsapp,
+                        phoneDisplay: storeConfig.phoneDisplay,
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                } catch (err) {
+                    console.warn('Cloud WhatsApp update fallback:', err);
+                }
+            }
+
+            showToast('تم تحديث رقم الواتساب في الموقع بنجاح');
+        };
+
         // ==================== STORAGE (FIREBASE WITH LOCALSTORAGE FALLBACK) ====================
+        function loadSettingsFromLocalFallback() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        if (parsed.whatsapp) storeConfig.whatsapp = String(parsed.whatsapp);
+                        if (parsed.phoneDisplay) storeConfig.phoneDisplay = String(parsed.phoneDisplay);
+                    }
+                }
+            } catch (err) {
+                console.warn('Local settings read fallback:', err);
+            }
+        }
+
+        function saveSettingsToLocalFallback() {
+            try {
+                localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify({
+                    whatsapp: storeConfig.whatsapp,
+                    phoneDisplay: storeConfig.phoneDisplay
+                }));
+            } catch (err) {
+                console.warn('Local settings write fallback:', err);
+            }
+        }
+
         function loadFromLocalFallback() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY_DRESSES);
@@ -792,7 +901,9 @@
         }
 
         async function initStorage() {
+            loadSettingsFromLocalFallback();
             loadFromLocalFallback();
+            applyStaticStoreInfo();
             renderCategoryTabs();
             renderDresses();
             renderAdminTable();
@@ -816,6 +927,20 @@
                     currentUser = auth.currentUser;
                     if (currentUser) {
                         useCloud = true;
+
+                        const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'store');
+                        onSnapshot(settingsDocRef, (docSnap) => {
+                            if (docSnap.exists()) {
+                                const data = docSnap.data();
+                                if (data.whatsapp) storeConfig.whatsapp = String(data.whatsapp);
+                                if (data.phoneDisplay) storeConfig.phoneDisplay = String(data.phoneDisplay);
+                                saveSettingsToLocalFallback();
+                                applyStaticStoreInfo();
+                            }
+                        }, (err) => {
+                            console.warn('Firestore settings snapshot error:', err);
+                        });
+
                         const dressesCol = collection(db, 'artifacts', appId, 'public', 'data', 'dresses');
                         onSnapshot(dressesCol, (snapshot) => {
                             const items = [];
@@ -1093,6 +1218,7 @@
         function showDashboardView() {
             document.getElementById('admin-login-box').classList.add('hidden');
             document.getElementById('admin-dashboard-box').classList.remove('hidden');
+            syncWhatsAppInputs();
             renderAdminTable();
         }
 
